@@ -105,7 +105,7 @@ const NewAnalysisParent = () => {
     };
 
     if (loading) return (
-        <div className="flex min-h-screen bg-app"><Sidebar />
+        <div className="flex app-viewport bg-app"><Sidebar />
             <div className="flex-1 flex items-center justify-center">
                 <div className="w-10 h-10 border-2 border-violet-500/30 border-t-violet-500 rounded-full animate-spin"></div>
             </div>
@@ -113,7 +113,7 @@ const NewAnalysisParent = () => {
     );
 
     return (
-        <div className="flex min-h-screen bg-app">
+        <div className="flex app-viewport bg-app">
             <Sidebar />
             <div className="flex-1 overflow-auto">
                 <div className="max-w-4xl mx-auto p-8 page-enter">
@@ -128,9 +128,7 @@ const NewAnalysisParent = () => {
                         <p className="text-slate-400 font-medium">Capture daily progress or behavior for specialist review.</p>
                     </div>
 
-                    <div className="card p-8 border-subtle card-glow relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-[100px] opacity-50" />
-                        <div className="absolute bottom-0 left-0 w-96 h-96 bg-violet-500/10 rounded-full blur-[100px] opacity-40" />
+                    <div className="p-8 rounded-2xl border border-[#d5e4ff] bg-white shadow-[0_18px_42px_-28px_rgba(59,130,246,0.28)] relative overflow-hidden">
 
                         {error && (
                             <div className="mb-6 p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400 text-sm font-bold flex items-center gap-3 animate-shake">
@@ -258,3 +256,4 @@ const NewAnalysisParent = () => {
 };
 
 export default NewAnalysisParent;
+

@@ -30,7 +30,7 @@ const NotificationsPage = () => {
     };
 
     return (
-        <div className="flex min-h-screen bg-app">
+        <div className="flex app-viewport bg-app">
             <Sidebar />
             <div className="flex-1 overflow-auto">
                 <div className="max-w-5xl mx-auto p-8 page-enter">
@@ -119,3 +119,4 @@ const NotificationsPage = () => {
 };
 
 export default NotificationsPage;
+

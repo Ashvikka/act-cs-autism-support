@@ -3,23 +3,45 @@ const router = express.Router();
 const Activity = require('../models/Activity');
 const Child = require('../models/Child');
 const { protect } = require('../middleware/auth');
+const { buildRecommendationProfile, recommendActivities } = require('../utils/activityRecommendation');
+const { rerankActivitiesWithOllama } = require('../utils/ollamaActivityRecommendation');
+const recommendationTemplateActivities = require('../data/recommendationTemplateActivities');
 
-router.use(protect);
+const normalizeActivityTitle = (value) => String(value || '').trim().toLowerCase();
 
-const datasetToInternalMap = {
-    'Natural': 'calm',
-    'anger': 'frustrated',
-    'fear': 'anxious',
-    'joy': 'happy',
-    'sadness': 'sad',
-    'surprise': 'excited'
+const getCompletedActivitySets = (completedActivities = []) => {
+    const completedIdSet = new Set();
+    const completedTitleSet = new Set();
+
+    for (const entry of completedActivities) {
+        const id = String(entry?.activityId || '').trim();
+        const title = normalizeActivityTitle(entry?.activityTitle);
+        if (id) completedIdSet.add(id);
+        if (title) completedTitleSet.add(title);
+    }
+
+    return { completedIdSet, completedTitleSet };
 };
 
-function normalizeEmotion(label) {
-    if (!label) return 'calm';
-    if (datasetToInternalMap[label]) return datasetToInternalMap[label];
-    return label.toLowerCase();
-}
+const withCompletedStatus = (recommendations = [], completedActivities = []) => {
+    const { completedIdSet, completedTitleSet } = getCompletedActivitySets(completedActivities);
+
+    return recommendations.map((activity) => {
+        const activityId = String(activity?._id || activity?.id || '').trim();
+        const activityTitle = normalizeActivityTitle(activity?.title);
+        const isCompleted =
+            (activityId && completedIdSet.has(activityId)) ||
+            (activityTitle && completedTitleSet.has(activityTitle));
+
+        if (isCompleted) {
+            return { ...activity, status: 'completed' };
+        }
+
+        return activity?.status ? activity : { ...activity, status: 'pending' };
+    });
+};
+
+router.use(protect);
 
 // Get all activities
 router.get('/', async (req, res) => {
@@ -39,63 +61,53 @@ router.get('/recommend/:childId', async (req, res) => {
         const child = await Child.findById(req.params.childId);
         if (!child) return res.status(404).json({ error: 'Child not found' });
 
-        const activities = await Activity.find();
-        const currentEmotion = normalizeEmotion(child.currentEmotion);
+        const strategy = String(req.query.strategy || 'balanced').trim().toLowerCase();
+        const useFastStrategy = strategy === 'fast' || strategy === 'rule-based';
 
-        // Enhanced Multi-Factor Recommendation Algorithm (Integrated from PATSS)
-        const scoredActivities = activities.map(activity => {
-            let score = 0;
+        const dbActivities = await Activity.find();
+        const profile = buildRecommendationProfile(child, {
+            emotion: req.query.emotion,
+            interests: req.query.interests,
+            financialStatus: req.query.financialStatus,
+            socialStatus: req.query.socialStatus
+        });
+        const limit = Math.max(1, Math.min(12, parseInt(req.query.limit, 10) || 6));
+        const normalizeTitle = (title) => String(title || '').trim().toLowerCase();
+        const dbPlain = dbActivities.map((activity) => (typeof activity.toObject === 'function' ? activity.toObject() : activity));
 
-            // 1. Emotion-based scoring (Weight: 15 points)
-            const emotionScore = (activity.emotionMapping || {})[currentEmotion] || 0.5;
-            score += emotionScore * 15;
+        const existingTitles = new Set(dbPlain.map((activity) => normalizeTitle(activity.title)));
+        const templateCandidates = recommendationTemplateActivities.filter(
+            (activity) => !existingTitles.has(normalizeTitle(activity.title))
+        );
 
-            // 2. Social Status matching (Weight: 10 points)
-            const socialStatusMap = { alone: 0, 'with-parent': 1, group: 2, community: 3 };
-            const socialReqMap = { none: 0, low: 1, medium: 2, high: 3 };
-            const childSocialLevel = socialStatusMap[child.socialStatus] || 0;
-            const activitySocialReq = socialReqMap[activity.socialRequirement] || 0;
+        const candidatePool = [...dbPlain, ...templateCandidates];
+        if (candidatePool.length === 0) {
+            return res.json([]);
+        }
 
-            if (childSocialLevel >= activitySocialReq) score += 10;
-            else score += Math.max(0, 10 - (activitySocialReq - childSocialLevel) * 3);
+        let recommendedActivities = [];
+        let engine = 'rule-based';
 
-            // 3. Financial Status matching (Weight: 12 points)
-            const childFinMap = { low: 0, medium: 1, high: 2 };
-            const costMap = { free: 0, low: 1, medium: 2, high: 3 };
-            const childFinance = childFinMap[child.financialStatus] || 1;
-            const activityCost = costMap[activity.costLevel] || 0;
+        if (useFastStrategy) {
+            recommendedActivities = recommendActivities(candidatePool, profile, limit);
+        } else {
+            // Build a larger ranked pool first, then let Ollama (tinyllama) rerank it.
+            const candidateLimit = Math.max(limit * 2, 12);
+            const scoredCandidates = recommendActivities(candidatePool, profile, candidateLimit);
+            const llmResult = await rerankActivitiesWithOllama(scoredCandidates, profile, limit);
 
-            if (childFinance >= activityCost) score += 12;
-            else score += Math.max(0, 12 - (activityCost - childFinance) * 5);
-
-            // 4. Autism Details & Severity (Weight: 15 points)
-            const severityMap = { mild: 1, moderate: 2, severe: 3 };
-            const severity = severityMap[child.diagnosisDetails?.severity] || 2;
-            if (severity === 3 && activity.difficulty === 'easy') score += 15;
-            else if (severity === 3 && activity.difficulty === 'medium') score += 8;
-            else if (severity === 2 && activity.difficulty !== 'hard') score += 10;
-            else if (severity === 1) score += 5;
-
-            // 5. Interests matching (Weight: 12 points)
-            const activityTags = activity.interestTags || [];
-            const matchingInterests = activityTags.filter(tag =>
-                (child.interests || []).includes(tag)
-            ).length;
-            if (matchingInterests > 0) {
-                score += (matchingInterests / Math.max(activityTags.length, (child.interests || []).length || 1)) * 12;
+            if (!llmResult.usedOllama) {
+                console.warn(`[activities] Ollama fallback in use: ${llmResult.reason}`);
+            } else {
+                engine = 'ollama';
             }
 
-            return {
-                ...activity.toObject(),
-                score: Math.round(score * 100) / 100
-            };
-        });
+            recommendedActivities = llmResult.recommendations;
+        }
 
-        const limit = parseInt(req.query.limit) || 6;
-        const recommendations = scoredActivities
-            .sort((a, b) => b.score - a.score)
-            .slice(0, limit);
-
+        const recommendations = withCompletedStatus(recommendedActivities, child.completedActivities);
+        res.set('X-Recommendation-Engine', engine);
+        res.set('X-Recommendation-Strategy', useFastStrategy ? 'fast' : 'balanced');
         res.json(recommendations);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -105,10 +117,57 @@ router.get('/recommend/:childId', async (req, res) => {
 // Mark an activity as completed for a child
 router.post('/complete/:childId', async (req, res) => {
     try {
-        const { activityId } = req.body;
-        // In a real sophisticated production app, you might save this to a specific progress chart model.
-        // For now we'll just return success so the frontend updates properly.
-        res.json({ success: true, message: 'Activity marked as complete.' });
+        const { activityId, activityTitle } = req.body || {};
+        const safeActivityId = String(activityId || '').trim();
+        const safeActivityTitle = String(activityTitle || '').trim();
+
+        if (!safeActivityId && !safeActivityTitle) {
+            return res.status(400).json({ error: 'activityId or activityTitle is required' });
+        }
+
+        const child = await Child.findById(req.params.childId);
+        if (!child) {
+            return res.status(404).json({ error: 'Child not found' });
+        }
+
+        if (req.user?.role === 'parent' && String(child.parent) !== String(req.user._id)) {
+            return res.status(403).json({ error: 'Not authorized to update this child' });
+        }
+
+        if (!Array.isArray(child.completedActivities)) {
+            child.completedActivities = [];
+        }
+
+        const normalizedTitle = normalizeActivityTitle(safeActivityTitle);
+        const existingCompletion = child.completedActivities.find((entry) => {
+            const entryId = String(entry?.activityId || '').trim();
+            const entryTitle = normalizeActivityTitle(entry?.activityTitle);
+            return (safeActivityId && entryId === safeActivityId) || (normalizedTitle && entryTitle === normalizedTitle);
+        });
+
+        if (existingCompletion) {
+            existingCompletion.completedAt = new Date();
+            if (!existingCompletion.activityId && safeActivityId) {
+                existingCompletion.activityId = safeActivityId;
+            }
+            if (!existingCompletion.activityTitle && safeActivityTitle) {
+                existingCompletion.activityTitle = safeActivityTitle;
+            }
+        } else {
+            child.completedActivities.push({
+                activityId: safeActivityId || undefined,
+                activityTitle: safeActivityTitle || undefined,
+                completedAt: new Date()
+            });
+        }
+
+        await child.save();
+
+        res.json({
+            success: true,
+            message: 'Activity marked as complete.',
+            completedActivities: child.completedActivities
+        });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

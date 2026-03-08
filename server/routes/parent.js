@@ -38,7 +38,19 @@ router.post('/children', async (req, res) => {
 // @route   GET /api/parent/children/:id
 router.get('/children/:id', async (req, res) => {
     try {
-        const child = await Child.findOne({ _id: req.params.id, parent: req.user._id }).populate('assignedDoctors', 'name email specialization');
+        const rawEmotionLimit = parseInt(req.query.emotionLimit, 10);
+        const emotionLimit = Number.isFinite(rawEmotionLimit) && rawEmotionLimit > 0
+            ? Math.min(rawEmotionLimit, 200)
+            : null;
+
+        let query = Child.findOne({ _id: req.params.id, parent: req.user._id })
+            .populate('assignedDoctors', 'name email specialization');
+
+        if (emotionLimit) {
+            query = query.slice('emotionHistory', -emotionLimit);
+        }
+
+        const child = await query;
         if (!child) return res.status(404).json({ success: false, message: 'Child not found' });
         res.json({ success: true, child });
     } catch (error) {

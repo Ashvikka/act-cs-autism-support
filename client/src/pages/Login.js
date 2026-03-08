@@ -39,20 +39,20 @@ const Login = () => {
                 {/* Logo */}
                 <div className="relative z-10 flex items-center gap-3">
                     <div className="w-11 h-11 bg-white rounded-2xl flex items-center justify-center text-violet-600 font-black text-xl shadow-lg">A</div>
-                    <span className="text-2xl font-black text-white tracking-tight">AutismCare</span>
+                    <span className="text-2xl font-black text-black tracking-tight">AutismCare</span>
                 </div>
 
                 {/* Hero */}
                 <div className="relative z-10">
                     <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 mb-8 backdrop-blur-md">
                         <div className="glow-dot w-1.5 h-1.5 bg-emerald-300" />
-                        <span className="text-white/80 text-xs font-semibold">2,500+ Families Trust Us</span>
+                        <span className="text-[#12335b] text-xs font-semibold">2,500+ Families Trust Us</span>
                     </div>
-                    <h2 className="text-5xl font-black text-white leading-[1.1] tracking-tight mb-6">
+                    <h2 className="text-5xl font-black text-[#0b2342] leading-[1.1] tracking-tight mb-6">
                         AI-Powered<br />
-                        <span className="text-teal-200">Autism Support</span>
+                        <span className="text-[#0f5b61]">Autism Support</span>
                     </h2>
-                    <p className="text-white/70 text-lg font-medium leading-relaxed max-w-md">
+                    <p className="text-[#103459] text-lg font-semibold leading-relaxed max-w-md">
                         Real-time behavioral analysis, personalized therapy recommendations, and seamless specialist collaboration.
                     </p>
 
@@ -62,9 +62,9 @@ const Login = () => {
                             { icon: FiActivity, label: 'AI Analysis', sub: 'Real-time insights' },
                         ].map(({ icon: Icon, label, sub }) => (
                             <div key={label} className="bg-white/[0.08] backdrop-blur-md border border-white/[0.15] rounded-2xl p-4">
-                                <Icon className="text-teal-300 mb-2" size={20} />
-                                <p className="text-white font-bold text-sm">{label}</p>
-                                <p className="text-white/50 text-xs mt-0.5">{sub}</p>
+                                <Icon className="text-[#0f6d74] mb-2" size={20} />
+                                <p className="text-[#0f2d52] font-bold text-sm">{label}</p>
+                                <p className="text-[#1f4a72] text-xs mt-0.5 font-semibold">{sub}</p>
                             </div>
                         ))}
                     </div>
@@ -72,7 +72,7 @@ const Login = () => {
 
                 {/* Footer */}
                 <div className="relative z-10">
-                    <p className="text-white/30 text-[10px] uppercase tracking-[0.3em] font-bold">AutismCare AI Platform v4.2</p>
+                    <p className="text-[#2a4e79] text-[10px] uppercase tracking-[0.3em] font-bold">AutismCare AI Platform v4.2</p>
                 </div>
             </div>
 
@@ -87,9 +87,9 @@ const Login = () => {
                     </div>
 
                     <div className="mb-10">
-                        <p className="text-[10px] font-bold text-violet-400 uppercase tracking-[0.3em] mb-3">Welcome Back</p>
-                        <h1 className="text-3xl font-black text-slate-100 mb-2">Sign in to your account</h1>
-                        <p className="text-slate-500 text-sm font-medium">Enter your credentials to continue</p>
+                        <p className="text-[10px] font-bold text-[#4b67a3] uppercase tracking-[0.3em] mb-3">Welcome Back</p>
+                        <h1 className="text-3xl font-black text-[#0b1b38] mb-2">Sign in to your account</h1>
+                        <p className="text-[#334155] text-sm font-semibold">Enter your credentials to continue</p>
                     </div>
 
                     <form className="space-y-5" onSubmit={handleSubmit}>
@@ -101,9 +101,9 @@ const Login = () => {
                         )}
 
                         <div>
-                            <label className="label-dark">Email Address</label>
+                            <label className="label-dark !text-[#334155]">Email Address</label>
                             <div className="relative">
-                                <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600" size={16} />
+                                <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-[#4b5f7d]" size={16} />
                                 <input
                                     type="email"
                                     required
@@ -117,13 +117,13 @@ const Login = () => {
 
                         <div>
                             <div className="flex justify-between items-center mb-2">
-                                <label className="label-dark" style={{ marginBottom: 0 }}>Password</label>
-                                <button type="button" className="text-[10px] font-bold text-violet-400 hover:text-violet-300 uppercase tracking-widest transition-colors">
+                                <label className="label-dark !text-[#334155]" style={{ marginBottom: 0 }}>Password</label>
+                                <button type="button" className="text-[10px] font-bold text-[#5674b2] hover:text-[#3f5f9e] uppercase tracking-widest transition-colors">
                                     Forgot?
                                 </button>
                             </div>
                             <div className="relative">
-                                <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600" size={16} />
+                                <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#4b5f7d]" size={16} />
                                 <input
                                     type="password"
                                     required
@@ -149,9 +149,9 @@ const Login = () => {
                     </form>
 
                     <div className="mt-8 pt-6 border-t border-white/[0.06] text-center">
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-[#334155] font-medium">
                             Don't have an account?{' '}
-                            <Link to="/register" className="font-bold text-violet-400 hover:text-violet-300 transition-colors">
+                            <Link to="/register" className="font-bold text-[#4769ab] hover:text-[#335490] transition-colors">
                                 Create one
                             </Link>
                         </p>

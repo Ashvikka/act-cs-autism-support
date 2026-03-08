@@ -25,7 +25,7 @@ const DoctorDashboard = () => {
     };
 
     if (loading) return (
-        <div className="flex min-h-screen bg-app"><Sidebar />
+        <div className="flex app-viewport bg-app"><Sidebar />
             <div className="flex-1 flex items-center justify-center">
                 <div className="w-10 h-10 rounded-full border-2 border-violet-500/30 border-t-violet-500 animate-spin" />
             </div>
@@ -39,9 +39,9 @@ const DoctorDashboard = () => {
     ];
 
     const colorMap = {
-        violet: { grad: 'from-violet-500/20 to-violet-500/5 border-violet-500/20', text: 'text-violet-400' },
-        teal: { grad: 'from-teal-500/20   to-teal-500/5   border-teal-500/20', text: 'text-teal-400' },
-        rose: { grad: 'from-rose-500/20   to-rose-500/5   border-rose-500/20', text: 'text-rose-400' },
+        violet: { chip: 'bg-violet-500/18 border-violet-500/35 text-violet-800' },
+        teal: { chip: 'bg-teal-500/18 border-teal-500/35 text-teal-800' },
+        rose: { chip: 'bg-rose-500/18 border-rose-500/35 text-rose-800' },
     };
 
     const getSeverityBadge = (s) => {
@@ -51,7 +51,7 @@ const DoctorDashboard = () => {
     };
 
     return (
-        <div className="flex min-h-screen bg-app">
+        <div className="flex app-viewport bg-app">
             <Sidebar />
             <div className="flex-1 overflow-auto">
                 <div className="max-w-7xl mx-auto p-8 page-enter">
@@ -80,10 +80,10 @@ const DoctorDashboard = () => {
                     {/* Stats Row */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                         {statCards.map(({ label, value, icon: Icon, color, sub }) => (
-                            <div key={label} className={`card border bg-gradient-to-br ${colorMap[color].grad} p-6 card-glow`}>
+                            <div key={label} className="card border p-6 card-glow">
                                 <div className="flex items-center justify-between mb-4">
-                                    <div className={`w-10 h-10 ${colorMap[color].grad.split(' ')[0]} border ${colorMap[color].grad.split(' ')[2]} rounded-xl flex items-center justify-center`}>
-                                        <Icon className={colorMap[color].text} size={18} />
+                                    <div className={`w-10 h-10 border rounded-xl flex items-center justify-center ${colorMap[color].chip}`}>
+                                        <Icon size={18} />
                                     </div>
                                     <span className="text-[9px] font-bold text-slate-600 uppercase tracking-widest">{sub}</span>
                                 </div>
@@ -113,7 +113,7 @@ const DoctorDashboard = () => {
                                     </div>
                                 ) : (
                                     patients.slice(0, 5).map(p => (
-                                        <Link to={`/doctor/patients/${p._id}`} key={p._id} className="card border-subtle p-4 flex items-center justify-between hover:border-violet-500/20 hover:bg-white/[0.02] transition-all group">
+                                        <Link to={`/doctor/patients/${p._id}`} key={p._id} className="card border-subtle p-4 flex items-center justify-between hover:border-violet-500/20 transition-all group">
                                             <div className="flex items-center gap-4">
                                                 <div className="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center text-white font-black group-hover:scale-105 transition-transform shadow-md shadow-violet-500/20">
                                                     {p.name[0]}
@@ -182,3 +182,4 @@ const DoctorDashboard = () => {
 };
 
 export default DoctorDashboard;
+

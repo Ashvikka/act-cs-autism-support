@@ -25,11 +25,11 @@ const Sidebar = () => {
     ];
 
     return (
-        <div className={`relative h-screen bg-[#0d1220] border-r border-white/[0.06] flex flex-col sticky top-0 z-40 transition-all duration-300 ${collapsed ? 'w-20' : 'w-64'}`}>
+        <div className={`relative h-full shrink-0 bg-[#3a3f47] border-r border-[#4f5563] flex flex-col z-40 transition-all duration-300 ${collapsed ? 'w-20' : 'w-64'}`}>
             {/* Collapse Toggle */}
             <button
                 onClick={() => setCollapsed(!collapsed)}
-                className="absolute -right-3 top-8 w-6 h-6 bg-[#1c2540] border border-white/10 rounded-full flex items-center justify-center text-slate-400 hover:text-violet-400 hover:border-violet-500/40 transition-all z-50 shadow-lg"
+                className="absolute -right-3 top-8 w-6 h-6 bg-[#4b5160] border border-white/20 rounded-full flex items-center justify-center text-white/80 hover:text-[#9ec2ff] hover:border-[#8fb3ff]/70 transition-all z-50 shadow-lg"
             >
                 {collapsed ? <FiChevronRight size={12} /> : <FiChevronLeft size={12} />}
             </button>
@@ -45,18 +45,18 @@ const Sidebar = () => {
                 {!collapsed && (
                     <div>
                         <span className="gradient-text text-lg font-black block leading-tight tracking-tight">AutismCare</span>
-                        <span className="text-[9px] font-bold text-slate-600 uppercase tracking-[0.2em]">AI Support v4</span>
+                        <span className="text-[9px] font-bold text-white/70 uppercase tracking-[0.2em]">AI Support v4</span>
                     </div>
                 )}
             </div>
 
             {/* Divider */}
-            <div className="mx-4 h-px bg-white/[0.05] mb-4" />
+            <div className="mx-4 h-px bg-white/15 mb-4" />
 
             {/* Navigation */}
             <div className={`flex-1 overflow-y-auto custom-scrollbar px-3 space-y-1`}>
                 {!collapsed && (
-                    <p className="text-[9px] font-bold text-slate-600 uppercase tracking-[0.25em] px-3 mb-3">Navigation</p>
+                    <p className="text-[9px] font-bold text-white/65 uppercase tracking-[0.25em] px-3 mb-3">Navigation</p>
                 )}
                 {navItems.map((item) => (
                     <NavLink
@@ -64,15 +64,15 @@ const Sidebar = () => {
                         to={item.path}
                         title={collapsed ? item.name : ''}
                         className={({ isActive }) =>
-                            `sidebar-item ${isActive ? 'sidebar-item-active' : ''} ${collapsed ? 'justify-center px-0' : ''}`
+                            `sidebar-item !text-white/80 hover:!text-white hover:!bg-white/12 ${isActive ? '!bg-white/14 !border !border-white/25 !text-[#a9c3ff]' : ''} ${collapsed ? 'justify-center px-0' : ''}`
                         }
                     >
                         {({ isActive }) => (
                             <>
-                                <item.icon className={`shrink-0 ${isActive ? 'text-violet-400' : ''} ${collapsed ? '' : 'w-4 h-4'}`} size={16} />
+                                <item.icon className={`shrink-0 ${isActive ? 'text-[#8fb3ff]' : ''} ${collapsed ? '' : 'w-4 h-4'}`} size={16} />
                                 {!collapsed && <span>{item.name}</span>}
                                 {isActive && !collapsed && (
-                                    <div className="ml-auto w-1.5 h-1.5 rounded-full bg-violet-400" />
+                                    <div className="ml-auto w-1.5 h-1.5 rounded-full bg-[#8fb3ff]" />
                                 )}
                             </>
                         )}
@@ -81,20 +81,20 @@ const Sidebar = () => {
 
                 {/* Support Section */}
                 {!collapsed && (
-                    <p className="text-[9px] font-bold text-slate-600 uppercase tracking-[0.25em] px-3 mt-6 mb-3">Support</p>
+                    <p className="text-[9px] font-bold text-white/65 uppercase tracking-[0.25em] px-3 mt-6 mb-3">Support</p>
                 )}
 
-                {collapsed && <div className="h-px bg-white/[0.04] my-3 mx-1" />}
+                {collapsed && <div className="h-px bg-white/15 my-3 mx-1" />}
 
                 <button
-                    className={`sidebar-item w-full ${collapsed ? 'justify-center px-0' : ''}`}
+                    className={`sidebar-item w-full !text-white/80 hover:!text-white hover:!bg-white/12 ${collapsed ? 'justify-center px-0' : ''}`}
                     title={collapsed ? 'Settings' : ''}
                 >
                     <FiSettings size={16} className="shrink-0" />
                     {!collapsed && <span>Settings</span>}
                 </button>
                 <button
-                    className={`sidebar-item w-full ${collapsed ? 'justify-center px-0' : ''}`}
+                    className={`sidebar-item w-full !text-white/80 hover:!text-white hover:!bg-white/12 ${collapsed ? 'justify-center px-0' : ''}`}
                     title={collapsed ? 'Help' : ''}
                 >
                     <FiHelpCircle size={16} className="shrink-0" />
@@ -103,7 +103,7 @@ const Sidebar = () => {
             </div>
 
             {/* User Footer */}
-            <div className="p-3 border-t border-white/[0.06]">
+            <div className="p-3 border-t border-white/15">
                 {collapsed ? (
                     <button
                         onClick={handleLogout}
@@ -113,14 +113,14 @@ const Sidebar = () => {
                         <FiLogOut size={16} />
                     </button>
                 ) : (
-                    <div className="bg-white/[0.04] rounded-xl p-3 border border-white/[0.06]">
+                    <div className="bg-white/10 rounded-xl p-3 border border-white/20">
                         <div className="flex items-center gap-3 mb-3">
                             <div className="w-9 h-9 gradient-primary rounded-xl flex items-center justify-center text-white font-black text-base shrink-0 shadow-md shadow-violet-500/20">
                                 {user?.name?.[0]?.toUpperCase()}
                             </div>
                             <div className="overflow-hidden">
-                                <p className="text-sm font-bold text-slate-200 truncate leading-tight">{user?.name}</p>
-                                <p className="text-[10px] font-semibold text-slate-500 capitalize">{user?.role}</p>
+                                <p className="text-sm font-bold text-white truncate leading-tight">{user?.name}</p>
+                                <p className="text-[10px] font-semibold text-white/70 capitalize">{user?.role}</p>
                             </div>
                         </div>
                         <button

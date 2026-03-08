@@ -150,36 +150,36 @@ const NewAnalysisDoctor = () => {
     };
 
     return (
-        <div className="flex min-h-screen bg-app">
+        <div className="flex app-viewport bg-app">
             <Sidebar />
             <div className="flex-1 overflow-auto">
                 <div className="max-w-4xl mx-auto p-8 page-enter">
                     {/* Header */}
                     <div className="mb-10 text-center relative z-10">
-                        <div className="inline-flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] px-4 py-2 rounded-full mb-6 relative">
+                        <div className="inline-flex items-center gap-2 bg-white/55 border border-[#9fc0e7]/85 px-4 py-2 rounded-full mb-6 relative shadow-[0_10px_24px_-18px_rgba(52,97,167,0.45)]">
                             <div className="absolute inset-0 bg-gradient-to-r from-violet-500/20 to-transparent rounded-full opacity-50 blur-sm" />
-                            <span className="relative z-10 text-[10px] font-bold text-violet-300 uppercase tracking-widest flex items-center gap-2">
+                            <span className="relative z-10 text-[10px] font-bold text-[#3d6298] uppercase tracking-widest flex items-center gap-2">
                                 <span className={selectedPatient ? 'glow-dot' : 'glow-dot-rose'} />
-                                Patient Connection: <span className="text-white">{selectedPatient?.name || 'Select Patient'}</span>
+                                Patient Connection: <span className="text-[#0f2747]">{selectedPatient?.name || 'Select Patient'}</span>
                             </span>
                         </div>
                         <h1 className="text-4xl font-black text-slate-100 mb-2 tracking-tight">Clinical Record Analysis</h1>
                         <p className="text-slate-400 font-medium">Capture voice notes or input text for ML-driven pattern recognition.</p>
                     </div>
 
-                    <div className="card p-8 border-subtle card-glow relative overflow-hidden">
-                        <div className="absolute -top-32 -left-32 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl opacity-50" />
-                        <div className="absolute -bottom-32 -right-32 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl opacity-50" />
+                    <div className="p-8 rounded-2xl border border-[#8fb9e6]/80 bg-gradient-to-br from-[rgba(217,234,255,0.94)] via-[rgba(196,225,251,0.92)] to-[rgba(180,236,239,0.9)] shadow-[0_24px_48px_-28px_rgba(40,92,165,0.45)] backdrop-blur-xl relative overflow-hidden">
+                        <div className="absolute -top-32 -left-32 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl opacity-40" />
+                        <div className="absolute -bottom-32 -right-32 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl opacity-40" />
 
                         {/* Patient Selector */}
                         <div className="mb-8 relative z-10">
-                            <label className="text-[10px] font-bold text-violet-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                            <label className="text-[10px] font-bold text-[#3d6298] uppercase tracking-widest mb-3 flex items-center gap-2">
                                 <FiUser /> Select Patient
                             </label>
                             <select
                                 value={selectedPatientId}
                                 onChange={(e) => setSelectedPatientId(e.target.value)}
-                                className="input-dark w-full cursor-pointer"
+                                className="input-dark w-full cursor-pointer !bg-white/75 !border-[#8fb3e1]/85 !text-[#0f2747] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_12px_20px_-18px_rgba(47,97,170,0.4)] focus:!border-[#4f82cc] focus:!shadow-[0_0_0_3px_rgba(121,170,235,0.35),0_14px_24px_-16px_rgba(66,126,203,0.45)]"
                                 required
                             >
                                 <option value="">-- Choose a patient --</option>
@@ -205,18 +205,18 @@ const NewAnalysisDoctor = () => {
 
                         <form onSubmit={handleSubmit} className="relative z-10">
                             {/* Input Type Selector */}
-                            <div className="flex bg-white/[0.03] border border-white/[0.06] p-1.5 rounded-2xl mb-8 w-fit mx-auto shadow-inner">
-                                <button type="button" onClick={() => setInputType('audio')} className={`flex items-center gap-2 px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-all ${inputType === 'audio' ? 'bg-gradient-to-r from-violet-500/30 to-violet-500/10 text-violet-300 shadow-sm border border-violet-500/30' : 'text-slate-500 hover:text-slate-300 hover:bg-white/[0.05]'}`}>
+                            <div className="flex bg-white/40 border border-[#9bbfe8]/70 p-1.5 rounded-2xl mb-8 w-fit mx-auto shadow-inner">
+                                <button type="button" onClick={() => setInputType('audio')} className={`flex items-center gap-2 px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-all ${inputType === 'audio' ? 'bg-gradient-to-r from-[#5f84d8]/85 to-[#48c3b3]/85 text-[#f7fbff] shadow-[0_10px_24px_-16px_rgba(63,116,194,0.6)] border border-[#6a9ce4]/70' : 'text-[#355179] hover:text-[#1f3557] hover:bg-white/70 border border-transparent'}`}>
                                     <FiMic size={14} /> Audio Input
                                 </button>
-                                <button type="button" onClick={() => setInputType('text')} className={`flex items-center gap-2 px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-all ${inputType === 'text' ? 'bg-white/[0.1] text-slate-200 shadow-sm border border-white/[0.1]' : 'text-slate-500 hover:text-slate-300 hover:bg-white/[0.05]'}`}>
+                                <button type="button" onClick={() => setInputType('text')} className={`flex items-center gap-2 px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-all ${inputType === 'text' ? 'bg-white/75 text-[#12365f] shadow-[0_8px_20px_-16px_rgba(42,94,165,0.52)] border border-[#8fb3e1]/80' : 'text-[#355179] hover:text-[#1f3557] hover:bg-white/70 border border-transparent'}`}>
                                     <FiFileText size={14} /> Text Input
                                 </button>
                             </div>
 
                             {/* Audio Mode */}
                             {inputType === 'audio' && (
-                                <div className="text-center py-10 bg-white/[0.01] rounded-2xl border border-dashed border-white/[0.1] mb-8">
+                                <div className="text-center py-10 bg-white/35 rounded-2xl border border-dashed border-[#96bee7]/75 mb-8">
                                     <input
                                         type="file"
                                         accept="audio/*"
@@ -226,12 +226,12 @@ const NewAnalysisDoctor = () => {
                                     />
                                     
                                     <div className="mb-8">
-                                        <div className={`w-32 h-32 rounded-full mx-auto flex items-center justify-center transition-all duration-300 ${isRecording ? 'bg-rose-500/20 border-2 border-rose-500 shadow-[0_0_30px_rgba(244,63,94,0.3)] animate-pulse' : audioBlob ? 'bg-emerald-500/20 border-2 border-emerald-500' : 'bg-white/[0.03] border-2 border-white/[0.08]'}`}>
+                                        <div className={`w-32 h-32 rounded-full mx-auto flex items-center justify-center transition-all duration-300 ${isRecording ? 'bg-rose-500/20 border-2 border-rose-500 shadow-[0_0_30px_rgba(244,63,94,0.3)] animate-pulse' : audioBlob ? 'bg-emerald-500/20 border-2 border-emerald-500' : 'bg-white/70 border-2 border-[#94b8e3]/80'}`}>
                                             <FiMic size={40} className={isRecording ? 'text-rose-400' : audioBlob ? 'text-emerald-400' : 'text-slate-600'} />
                                         </div>
                                     </div>
 
-                                    <div className="text-4xl font-black text-slate-200 mb-8 font-mono tracking-wider tabular-nums">
+                                    <div className="text-4xl font-black text-[#0e284a] mb-8 font-mono tracking-wider tabular-nums">
                                         {formatTime(recordingTime)}
                                     </div>
 
@@ -241,12 +241,12 @@ const NewAnalysisDoctor = () => {
                                                 <button type="button" onClick={startRecording} className="flex items-center gap-2 px-8 py-4 bg-rose-500/10 text-rose-400 border border-rose-500/30 rounded-full font-bold uppercase tracking-widest hover:bg-rose-500/20 hover:scale-[1.02] transition-all shadow-lg shadow-rose-500/20 text-xs">
                                                     <span className="w-2 h-2 rounded-full bg-rose-400" /> Start Recording
                                                 </button>
-                                                <span className="text-slate-500 text-xs font-bold">OR</span>
+                                                <span className="text-[#3f5578] text-xs font-bold">OR</span>
                                                 <button type="button" onClick={() => fileInputRef.current?.click()} className="flex items-center gap-2 px-8 py-4 bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 rounded-full font-bold uppercase tracking-widest hover:bg-cyan-500/20 hover:scale-[1.02] transition-all shadow-lg shadow-cyan-500/20 text-xs">
                                                     <FiUploadCloud size={14} /> Upload File
                                                 </button>
                                             </div>
-                                            <p className="text-slate-500 text-xs mt-2">Supports MP3, WAV, M4A, WebM formats</p>
+                                            <p className="text-[#435b80] text-xs mt-2 font-medium">Supports MP3, WAV, M4A, WebM formats</p>
                                         </div>
                                     ) : isRecording ? (
                                         <button type="button" onClick={stopRecording} className="mx-auto flex items-center gap-2 px-8 py-4 bg-white/10 text-white border border-white/20 rounded-full font-bold uppercase tracking-widest hover:bg-white/20 hover:scale-[1.02] transition-all text-xs btn-danger">
@@ -269,17 +269,17 @@ const NewAnalysisDoctor = () => {
                             {/* Text Mode */}
                             {inputType === 'text' && (
                                 <div className="mb-8 relative">
-                                    <label className="text-[10px] font-bold text-violet-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                    <label className="text-[10px] font-bold text-[#3d6298] uppercase tracking-widest mb-3 flex items-center gap-2">
                                         <FiFileText /> Clinical Notes & Behavioral Observations
                                     </label>
                                     <textarea
-                                        className="input-dark min-h-[250px] resize-y p-6 text-sm leading-relaxed"
+                                        className="input-dark min-h-[250px] resize-y p-6 text-sm leading-relaxed !bg-white/75 !border-[#8fb3e1]/85 !text-[#0f2747] placeholder:text-[#4f6788] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_20px_-18px_rgba(47,97,170,0.35)] focus:!border-[#4f82cc] focus:!shadow-[0_0_0_3px_rgba(121,170,235,0.35),0_14px_24px_-16px_rgba(66,126,203,0.45)]"
                                         placeholder="Enter detailed observations of patient behavior, triggers, emotional responses, or general updates here..."
                                         value={textInput}
                                         onChange={(e) => setTextInput(e.target.value)}
                                         required
                                     />
-                                    <div className="absolute bottom-4 right-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest">
+                                    <div className="absolute bottom-4 right-4 text-[10px] font-bold text-[#3f5578] uppercase tracking-widest">
                                         {textInput.length} chars
                                     </div>
                                 </div>
@@ -312,3 +312,4 @@ const NewAnalysisDoctor = () => {
 };
 
 export default NewAnalysisDoctor;
+

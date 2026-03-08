@@ -30,10 +30,6 @@ try:
 except Exception:
     TF_AVAILABLE = False
 
-MODEL_EMOTION_PATH = os.path.join(os.path.dirname(__file__), "../models/emotion_recognition/densenet121.keras")
-EMOTION_LABELS = ["Natural", "anger", "fear", "joy", "sadness", "surprise"]
-emotion_model = None
-
 app = FastAPI(title="ACT-CS AI Service", version="1.0")
 
 app.add_middleware(
@@ -109,18 +105,6 @@ def load_models():
     except Exception as e:
         print(f"Error loading summarizer: {e}")
         summarizer = None
-
-    global emotion_model
-    if TF_AVAILABLE and os.path.exists(MODEL_EMOTION_PATH):
-        try:
-            print(f"Loading emotion model from {MODEL_EMOTION_PATH}...")
-            emotion_model = tf.keras.models.load_model(MODEL_EMOTION_PATH)
-            print("[OK] Emotion model loaded")
-        except Exception as e:
-            print(f"Error loading emotion model: {e}")
-            emotion_model = None
-    else:
-        print(f"Emotion model not found or TF not available. TF: {TF_AVAILABLE}")
 
 @app.post("/analyze-voice")
 async def analyze_voice(file: UploadFile = File(...)):
@@ -258,40 +242,28 @@ async def analyze_text(request: TextRequest):
             "message": "Failed to analyze text"
         }
 
+async def _predict_from_source(file: UploadFile, source: str):
+    try:
+        try:
+            from emotion_engine.models.appcamera import _predict_with_source
+        except Exception:
+            from appcamera import _predict_with_source
+
+        return await _predict_with_source(file, source)
+    except Exception as e:
+        print(f"Emotion prediction error ({source}): {e}")
+        return {"error": str(e), "emotion": "Neutral", "confidence": 0.0}
+
+async def _predict_from_upload_file(file: UploadFile):
+    return await _predict_from_source(file, "upload")
+
+async def _predict_from_camera_file(file: UploadFile):
+    return await _predict_from_source(file, "camera")
+
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
-    if not TF_AVAILABLE or emotion_model is None:
-        return {"error": "Emotion model not loaded or TF not available", "emotion": "Neutral", "confidence": 0.0}
+    return await _predict_from_upload_file(file)
 
-    try:
-        # Save temp image
-        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-        save_path = os.path.join(UPLOAD_DIR, f"{ts}_{file.filename}")
-        with open(save_path, "wb") as f:
-            shutil.copyfileobj(file.file, f)
-
-        # Inference logic from PATSS
-        im = Image.open(save_path).convert("RGB")
-        
-        # Simple face detection fallback (can be improved later with CV2 logic)
-        im = im.resize((224, 224))
-        x = np.array(im).astype("float32")
-        x = preprocess_input(x)
-        x = np.expand_dims(x, 0)
-        
-        probs = emotion_model.predict(x, verbose=0)[0]
-        top_idx = int(np.argmax(probs))
-        pred = EMOTION_LABELS[top_idx]
-        probs_dict = {EMOTION_LABELS[i]: float(probs[i]) for i in range(len(EMOTION_LABELS))}
-
-        # Cleanup
-        os.remove(save_path)
-
-        return {
-            "emotion": pred,
-            "confidence": float(probs[top_idx]),
-            "allPredictions": probs_dict,
-        }
-    except Exception as e:
-        print(f"Emotion prediction error: {e}")
-        return {"error": str(e), "emotion": "Neutral", "confidence": 0.0}
+@app.post("/predict-camera")
+async def predict_camera(file: UploadFile = File(...)):
+    return await _predict_from_camera_file(file)

@@ -3,11 +3,38 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, LineChart, Line, XAx
 import { format } from 'date-fns';
 import { FiPieChart } from 'react-icons/fi';
 
-const EmotionAnalytics = ({ data }) => {
+const emotionAliasMap = {
+    calm: 'calm',
+    neutral: 'calm',
+    natural: 'calm',
+    happy: 'happy',
+    joy: 'happy',
+    sad: 'sad',
+    sadness: 'sad',
+    angry: 'angry',
+    anger: 'angry',
+    frustrated: 'angry',
+    fearful: 'fearful',
+    fear: 'fearful',
+    anxious: 'fearful',
+    surprised: 'surprised',
+    surprise: 'surprised',
+    excited: 'surprised',
+    disgusted: 'disgusted',
+    disgust: 'disgusted',
+    uncertain: 'uncertain'
+};
+
+function normalizeEmotionLabel(label) {
+    const key = String(label || '').toLowerCase();
+    return emotionAliasMap[key] || key || 'uncertain';
+}
+
+const EmotionAnalytics = ({ data, trendStartAt = null, onResetTrend }) => {
     if (!data || data.length === 0) return null;
 
     const emotionCounts = data.reduce((acc, entry) => {
-        const emotionName = entry.emotion || 'neutral';
+        const emotionName = normalizeEmotionLabel(entry.emotion);
         acc[emotionName] = (acc[emotionName] || 0) + 1;
         return acc;
     }, {});
@@ -19,6 +46,11 @@ const EmotionAnalytics = ({ data }) => {
 
     const lineData = data
         .filter(entry => entry.confidence !== undefined && entry.confidence !== null)
+        .filter((entry) => {
+            if (!trendStartAt) return true;
+            if (!entry.timestamp) return false;
+            return new Date(entry.timestamp) >= new Date(trendStartAt);
+        })
         .map(entry => ({
             time: entry.timestamp ? format(new Date(entry.timestamp), 'MMM d, h:mm a') : 'N/A',
             confidence: Math.round(entry.confidence * 100)
@@ -26,28 +58,37 @@ const EmotionAnalytics = ({ data }) => {
         .reverse();
 
     const COLORS = {
-        happy: '#10b981',      // Emerald 500
-        sad: '#6366f1',        // Indigo 500
-        angry: '#f43f5e',      // Rose 500
-        fearful: '#8b5cf6',    // Violet 500
-        surprised: '#f59e0b',  // Amber 500
-        disgusted: '#84cc16',  // Lime 500
-        calm: '#38bdf8',       // Sky 400
-        frustrated: '#ef4444', // Red 500
-        anxious: '#a855f7',    // Purple 500
-        excited: '#fcd34d',    // Yellow 300
-        neutral: '#94a3b8'     // Slate 400
+        happy: '#1F9D78',
+        sad: '#3D63C8',
+        angry: '#C53030',
+        fearful: '#2F6FAF',
+        surprised: '#1D4ED8',
+        disgusted: '#0F766E',
+        calm: '#2563EB',
+        uncertain: '#64748B',
+        neutral: '#475569'
     };
 
     return (
         <div className="space-y-6">
-            <h3 className="text-xl font-bold text-slate-200 mb-6 flex items-center gap-2">
-                <FiPieChart className="text-teal-400" /> Biometric Analysis
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center bg-white/[0.02] border border-white/[0.05] p-6 rounded-2xl shadow-inner">
+            <div className="mb-6 flex items-center justify-between gap-3">
+                <h3 className="text-3xl font-black text-[#0f2850] flex items-center gap-2">
+                    <FiPieChart className="text-teal-600" /> Biometric Analysis
+                </h3>
+                {onResetTrend && (
+                    <button
+                        type="button"
+                        onClick={onResetTrend}
+                        className="rounded-lg border border-[#a8c3ff] bg-white/70 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-widest text-slate-800 hover:bg-white"
+                    >
+                        Clear Trend
+                    </button>
+                )}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr] gap-8 items-center rounded-3xl border border-[#9fcbea]/65 bg-gradient-to-br from-[rgba(212,232,255,0.42)] via-[rgba(176,214,247,0.34)] to-[rgba(141,223,234,0.30)] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.32)]">
                 {/* Pie Chart */}
                 <div className="h-64 flex flex-col pt-4">
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center mb-2">State Distribution</p>
+                    <p className="text-[12px] font-black text-[#1d4468] uppercase tracking-widest text-center mb-2">State Distribution</p>
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie
@@ -61,12 +102,12 @@ const EmotionAnalytics = ({ data }) => {
                                 stroke="none"
                             >
                                 {pieData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={COLORS[entry.name] || '#64748b'} className="filter drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]" />
+                                    <Cell key={`cell-${index}`} fill={COLORS[entry.name] || '#64748b'} className="filter drop-shadow-[0_0_8px_rgba(107,156,246,0.25)]" />
                                 ))}
                             </Pie>
                             <Tooltip
-                                contentStyle={{ backgroundColor: '#1e293b', borderColor: 'rgba(255,255,255,0.1)', borderRadius: '12px' }}
-                                itemStyle={{ color: '#fff', fontSize: '12px', fontWeight: 'bold', textTransform: 'capitalize' }}
+                                contentStyle={{ backgroundColor: '#ffffff', borderColor: 'rgba(107,156,246,0.24)', borderRadius: '12px' }}
+                                itemStyle={{ color: '#0f172a', fontSize: '12px', fontWeight: 800, textTransform: 'capitalize' }}
                                 labelStyle={{ display: 'none' }}
                             />
                         </PieChart>
@@ -75,25 +116,25 @@ const EmotionAnalytics = ({ data }) => {
 
                 {/* Line Chart */}
                 <div className="h-64 flex flex-col pt-4">
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center mb-2">System Confidence Trend</p>
+                    <p className="text-[12px] font-black text-[#1d4468] uppercase tracking-widest text-center mb-2">System Confidence Trend</p>
                     {lineData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={lineData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                                <XAxis dataKey="time" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
-                                <YAxis domain={[0, 100]} tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(107,156,246,0.14)" />
+                                <XAxis dataKey="time" tick={{ fill: '#1f2937', fontSize: 11, fontWeight: 800 }} axisLine={false} tickLine={false} />
+                                <YAxis domain={[0, 100]} tick={{ fill: '#1f2937', fontSize: 11, fontWeight: 800 }} axisLine={false} tickLine={false} />
                                 <Tooltip
-                                    cursor={{ stroke: 'rgba(255,255,255,0.1)' }}
-                                    contentStyle={{ backgroundColor: '#1e293b', borderColor: 'rgba(255,255,255,0.1)', borderRadius: '12px' }}
-                                    itemStyle={{ color: '#2dd4bf', fontWeight: 'bold', fontSize: '12px' }}
-                                    labelStyle={{ color: '#94a3b8', fontSize: '10px' }}
+                                    cursor={{ stroke: 'rgba(107,156,246,0.2)' }}
+                                    contentStyle={{ backgroundColor: '#ffffff', borderColor: 'rgba(107,156,246,0.24)', borderRadius: '12px' }}
+                                    itemStyle={{ color: '#0f172a', fontWeight: 800, fontSize: '12px' }}
+                                    labelStyle={{ color: '#1e293b', fontSize: '10px', fontWeight: 700 }}
                                 />
-                                <Line type="monotone" dataKey="confidence" stroke="#2dd4bf" strokeWidth={3} dot={{ r: 4, fill: '#2dd4bf', strokeWidth: 2, stroke: '#1e293b' }} activeDot={{ r: 6, shadow: '0 0 10px rgba(45,212,191,0.5)' }} />
+                                <Line type="monotone" dataKey="confidence" stroke="#1E3A8A" strokeWidth={3} dot={{ r: 4, fill: '#1E3A8A', strokeWidth: 2, stroke: '#ffffff' }} activeDot={{ r: 6, shadow: '0 0 10px rgba(30,58,138,0.45)' }} />
                             </LineChart>
                         </ResponsiveContainer>
                     ) : (
-                        <div className="flex-1 flex items-center justify-center text-slate-600 border border-dashed border-white/[0.1] rounded-xl text-[10px] font-bold uppercase tracking-widest m-4">
-                            Not enough automated data points
+                        <div className="flex-1 flex items-center justify-center rounded-xl border border-dashed border-[#9fcbea]/60 bg-[rgba(132,176,251,0.18)] text-[10px] font-black uppercase tracking-widest m-4 text-center px-3 text-[#1d4468]">
+                            {trendStartAt ? 'Trend cleared. Capture new points to start again.' : 'Not enough automated data points'}
                         </div>
                     )}
                 </div>
@@ -101,9 +142,9 @@ const EmotionAnalytics = ({ data }) => {
 
             <div className="flex flex-wrap justify-center gap-3 pt-2">
                 {pieData.map((d, i) => (
-                    <div key={i} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-white/[0.04] px-3 py-1.5 rounded-lg border border-white/[0.05]">
+                    <div key={i} className="flex items-center gap-2 rounded-lg border border-[#9fcbea]/60 bg-[rgba(132,176,251,0.20)] px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1d4468]">
                         <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COLORS[d.name] || '#64748b' }}></span>
-                        {d.name} <span className="text-white opacity-50 ml-1">({d.value})</span>
+                        {d.name} <span className="ml-1 font-black text-[#0f2850]">({d.value})</span>
                     </div>
                 ))}
             </div>

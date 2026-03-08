@@ -33,33 +33,44 @@ const MyChildren = () => {
             setSuccessMsg('Profile registered successfully!');
             setTimeout(() => {
                 setIsModalOpen(false); setSuccessMsg(''); fetchChildren();
-                setFormData({ name: '', age: '', gender: 'male', dateOfBirth: '', diagnosisDetails: { diagnosisType: 'Autism Spectrum Disorder', severity: 'mild', diagnosisDate: '' } });
+                setFormData({
+                    name: '',
+                    age: '',
+                    gender: 'male',
+                    dateOfBirth: '',
+                    diagnosisDetails: { diagnosisType: 'Autism Spectrum Disorder', severity: 'mild', diagnosisDate: '' }
+                });
             }, 1500);
         } catch (err) { console.error(err); }
         finally { setIsSubmitting(false); }
     };
 
     if (loading) return (
-        <div className="flex min-h-screen bg-app"><Sidebar />
+        <div className="flex app-viewport bg-app"><Sidebar />
             <div className="flex-1 flex items-center justify-center">
                 <div className="w-10 h-10 rounded-full border-2 border-violet-500/30 border-t-violet-500 animate-spin" />
             </div>
         </div>
     );
 
-    const severityColor = { mild: 'badge-low', moderate: 'badge-medium', severe: 'badge-high' };
+    const severityColor = {
+        mild: 'inline-flex rounded-full border-2 border-[#1da56d]/80 bg-[#c7f4df]/95 px-4 py-1 text-[12px] font-black uppercase tracking-[0.14em] text-[#0b7a4d] shadow-[0_4px_10px_rgba(13,122,77,0.22)]',
+        moderate: 'inline-flex rounded-full border-2 border-[#d38a2a]/85 bg-[#ffe4b8]/95 px-4 py-1 text-[12px] font-black uppercase tracking-[0.14em] text-[#b76500] shadow-[0_4px_10px_rgba(183,101,0,0.22)]',
+        severe: 'inline-flex rounded-full border-2 border-[#d34b4b]/85 bg-[#ffd0d0]/95 px-4 py-1 text-[12px] font-black uppercase tracking-[0.14em] text-[#b42323] shadow-[0_4px_10px_rgba(180,35,35,0.22)]'
+    };
+    const defaultSeverityTag = 'inline-flex rounded-full border-2 border-[#5f84b6]/75 bg-[#dcecff]/95 px-4 py-1 text-[12px] font-black uppercase tracking-[0.14em] text-[#204d78]';
 
     return (
-        <div className="flex min-h-screen bg-app">
+        <div className="flex app-viewport bg-app">
             <Sidebar />
             <div className="flex-1 overflow-auto">
                 <div className="max-w-7xl mx-auto p-8 page-enter">
                     {/* Header */}
                     <div className="flex justify-between items-center mb-10">
                         <div>
-                            <p className="text-xs font-bold text-violet-400 uppercase tracking-[0.3em] mb-2">Family Records</p>
-                            <h1 className="text-4xl font-black text-slate-100 tracking-tight">My <span className="gradient-text">Children</span></h1>
-                            <p className="text-slate-500 text-sm font-medium mt-2">{children.length} registered profile{children.length !== 1 ? 's' : ''}</p>
+                            <p className="text-sm font-extrabold text-violet-400 uppercase tracking-[0.32em] mb-2">Family Records</p>
+                            <h1 className="text-5xl md:text-6xl font-black text-slate-100 tracking-tight">My <span className="gradient-text">Children</span></h1>
+                            <p className="text-slate-600 text-xl font-bold mt-2">{children.length} registered profile{children.length !== 1 ? 's' : ''}</p>
                         </div>
                         <button
                             onClick={() => setIsModalOpen(true)}
@@ -85,17 +96,14 @@ const MyChildren = () => {
                         ) : (
                             children.map(child => (
                                 <Link to={`/parent/children/${child._id}`} key={child._id}
-                                    className="card border-subtle p-5 block hover:border-violet-500/25 hover:bg-white/[0.02] transition-all duration-300 group card-glow">
-                                    {/* Avatar + Name */}
-                                    <div className="flex items-center gap-4 mb-5">
-                                        <div className="w-14 h-14 gradient-primary rounded-2xl flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-violet-500/20 group-hover:scale-105 transition-transform">
-                                            {child.name[0]}
-                                        </div>
+                                    className="block rounded-3xl border border-[#7fb4de]/75 bg-gradient-to-r from-[#6f97e4] via-[#73a5e7] to-[#79d4d4] p-6 transition-all duration-300 group shadow-[0_20px_40px_-28px_rgba(55,108,173,0.45)] hover:-translate-y-0.5 hover:shadow-[0_24px_46px_-24px_rgba(55,108,173,0.56)]">
+                                    {/* Name */}
+                                    <div className="mb-5">
                                         <div>
-                                            <h3 className="font-bold text-slate-200 group-hover:text-violet-300 transition-colors">{child.name}</h3>
-                                            <div className="flex items-center gap-1.5 mt-0.5">
-                                                <div className="glow-dot w-1.5 h-1.5" />
-                                                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                            <h3 className="text-4xl leading-tight font-black text-[#0b2f4d] group-hover:text-[#07253d] transition-colors">{child.name}</h3>
+                                            <div className="flex items-center gap-1.5 mt-1">
+                                                <div className="h-1.5 w-1.5 rounded-full bg-[#1fd8a8] shadow-[0_0_8px_rgba(31,216,168,0.7)]" />
+                                                <p className="text-[10px] font-extrabold text-[#1f496b] uppercase tracking-wider">
                                                     Active • {child.age} Years Old
                                                 </p>
                                             </div>
@@ -103,20 +111,20 @@ const MyChildren = () => {
                                     </div>
 
                                     {/* Details */}
-                                    <div className="space-y-2 border-t border-white/[0.05] pt-4">
-                                        <div className="flex items-center gap-2 text-xs text-slate-500">
-                                            <FiCalendar size={13} className="text-slate-600" />
+                                    <div className="space-y-3 border-t border-[#73a7d2]/45 pt-5">
+                                        <div className="flex items-center gap-2.5 text-base text-[#1e4565] font-bold">
+                                            <FiCalendar size={18} strokeWidth={2.6} className="text-[#0b3f88]" />
                                             <span>Born {new Date(child.dateOfBirth).toLocaleDateString()}</span>
                                         </div>
-                                        <div className="flex items-center gap-2 text-xs text-slate-500">
-                                            <FiActivity size={13} className="text-slate-600" />
+                                        <div className="flex items-center gap-2.5 text-base text-[#1e4565] font-bold">
+                                            <FiActivity size={18} strokeWidth={2.6} className="text-[#086c52]" />
                                             <span className="capitalize">{child.diagnosisDetails?.diagnosisType || 'No diagnosis set'}</span>
                                         </div>
                                     </div>
 
                                     {/* Footer */}
-                                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-white/[0.05]">
-                                        <span className={severityColor[child.diagnosisDetails?.severity] || 'badge-neutral'}>
+                                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#73a7d2]/45">
+                                        <span className={severityColor[child.diagnosisDetails?.severity] || defaultSeverityTag}>
                                             {child.diagnosisDetails?.severity || 'mild'}
                                         </span>
                                         <div className="flex items-center gap-2">
@@ -129,9 +137,11 @@ const MyChildren = () => {
                                                     ))}
                                                 </div>
                                             ) : (
-                                                <span className="text-[10px] text-slate-600 font-bold uppercase tracking-wider">Awaiting specialist</span>
+                                                <span className="inline-flex items-center rounded-full border-2 border-[#1f5a8a]/70 bg-white/45 px-3 py-1 text-[10px] text-[#0f3f66] font-black uppercase tracking-[0.12em] shadow-[0_4px_10px_rgba(15,63,102,0.2)]">
+                                                    Awaiting specialist
+                                                </span>
                                             )}
-                                            <FiChevronRight className="text-slate-700 group-hover:text-violet-400 transition-colors" size={14} />
+                                            <FiChevronRight className="text-[#0b3f70] group-hover:text-[#072f54] transition-colors" size={18} />
                                         </div>
                                     </div>
                                 </Link>
@@ -243,3 +253,4 @@ const MyChildren = () => {
 };
 
 export default MyChildren;
+

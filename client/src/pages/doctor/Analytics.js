@@ -16,7 +16,7 @@ const Analytics = () => {
     }, []);
 
     if (loading) return (
-        <div className="flex min-h-screen bg-app"><Sidebar />
+        <div className="flex app-viewport bg-app"><Sidebar />
             <div className="flex-1 flex items-center justify-center">
                 <div className="w-10 h-10 rounded-full border-2 border-violet-500/30 border-t-violet-500 animate-spin" />
             </div>
@@ -28,7 +28,7 @@ const Analytics = () => {
     const maxVal = Math.max(...distData.map(d => d.count), 1);
 
     return (
-        <div className="flex min-h-screen bg-app">
+        <div className="flex app-viewport bg-app">
             <Sidebar />
             <div className="flex-1 overflow-auto">
                 <div className="max-w-7xl mx-auto p-8 page-enter">
@@ -76,20 +76,20 @@ const Analytics = () => {
                                             <XAxis dataKey="name" tick={{ fill: '#64748b', fontSize: 10, fontWeight: 700 }} tickLine={false} axisLine={false} dy={10} style={{ textTransform: 'uppercase' }} />
                                             <YAxis tick={{ fill: '#64748b', fontSize: 10, fontWeight: 700 }} tickLine={false} axisLine={false} />
                                             <RechartsTooltip
-                                                cursor={{ fill: 'rgba(255,255,255,0.03)' }}
-                                                contentStyle={{ backgroundColor: '#161d2d', borderColor: 'rgba(255,255,255,0.1)', borderRadius: '12px' }}
-                                                itemStyle={{ color: '#c4b5fd', fontWeight: 'bold' }}
-                                                labelStyle={{ color: '#94a3b8', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px' }}
+                                                cursor={{ fill: 'rgba(107,156,246,0.08)' }}
+                                                contentStyle={{ backgroundColor: '#ffffff', borderColor: 'rgba(107,156,246,0.24)', borderRadius: '12px' }}
+                                                itemStyle={{ color: '#6b9cf6', fontWeight: 'bold' }}
+                                                labelStyle={{ color: '#64748b', fontSize: '10px', textTransform: 'uppercase', letterSpacing: '1px' }}
                                             />
                                             <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                                                 {distData.map((entry, index) => (
-                                                    <Cell key={`cell-${index}`} fill={entry.count === maxVal ? 'url(#colorMax)' : 'rgba(167, 139, 250, 0.4)'} />
+                                                    <Cell key={`cell-${index}`} fill={entry.count === maxVal ? 'url(#colorMax)' : 'rgba(107, 156, 246, 0.35)'} />
                                                 ))}
                                             </Bar>
                                             <defs>
                                                 <linearGradient id="colorMax" x1="0" y1="0" x2="0" y2="1">
-                                                    <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.9} />
-                                                    <stop offset="100%" stopColor="#2dd4bf" stopOpacity={0.7} />
+                                                    <stop offset="0%" stopColor="#6B9CF6" stopOpacity={0.92} />
+                                                    <stop offset="100%" stopColor="#53E0BC" stopOpacity={0.78} />
                                                 </linearGradient>
                                             </defs>
                                         </BarChart>
@@ -105,3 +105,4 @@ const Analytics = () => {
 };
 
 export default Analytics;
+

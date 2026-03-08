@@ -15,12 +15,19 @@ const childSchema = new mongoose.Schema({
     financialStatus: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
     socialStatus: { type: String, enum: ['alone', 'with-parent', 'group', 'community'], default: 'alone' },
     currentEmotion: { type: String, default: 'neutral' },
+    completedActivities: [{
+        activityId: { type: String },
+        activityTitle: { type: String },
+        completedAt: { type: Date, default: Date.now }
+    }],
     emotionHistory: [{
         emotion: String,
+        internalEmotion: String,
         originalLabel: String,
         confidence: Number,
         margin: Number,
         emotions: { type: Map, of: Number },
+        rawEmotions: { type: Map, of: Number },
         timestamp: { type: Date, default: Date.now },
         source: { type: String, default: 'manual' }
     }]

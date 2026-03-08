@@ -44,8 +44,8 @@ const PatientProfile = () => {
         finally { setLoading(false); }
     };
 
-    if (loading) return <div className="flex min-h-screen bg-app"><Sidebar /><div className="flex-1 flex items-center justify-center"><div className="w-10 h-10 border-2 border-violet-500/30 border-t-violet-500 rounded-full animate-spin"></div></div></div>;
-    if (!patient) return <div className="flex min-h-screen bg-app"><Sidebar /><div className="flex-1 flex items-center justify-center flex-col text-slate-500"><FiUser size={32} className="mb-4 opacity-50" /><Link to="/doctor/dashboard" className="text-violet-400 hover:text-violet-300">Patient not found. Back to Dashboard</Link></div></div>;
+    if (loading) return <div className="flex app-viewport bg-app"><Sidebar /><div className="flex-1 flex items-center justify-center"><div className="w-10 h-10 border-2 border-violet-500/30 border-t-violet-500 rounded-full animate-spin"></div></div></div>;
+    if (!patient) return <div className="flex app-viewport bg-app"><Sidebar /><div className="flex-1 flex items-center justify-center flex-col text-slate-500"><FiUser size={32} className="mb-4 opacity-50" /><Link to="/doctor/dashboard" className="text-violet-400 hover:text-violet-300">Patient not found. Back to Dashboard</Link></div></div>;
 
     const urgencyData = analyses.reduce((acc, a) => {
         acc[a.urgencyLabel] = (acc[a.urgencyLabel] || 0) + 1;
@@ -67,7 +67,7 @@ const PatientProfile = () => {
     const severityColor = { mild: 'badge-low border-none', moderate: 'badge-medium border-none', severe: 'badge-high border-none' };
 
     return (
-        <div className="flex min-h-screen bg-app">
+        <div className="flex app-viewport bg-app">
             <Sidebar />
             <div className="flex-1 overflow-auto">
                 <div className="max-w-7xl mx-auto p-8 page-enter">
@@ -210,7 +210,7 @@ const PatientProfile = () => {
                                     <p className="text-xs text-slate-400">Secure connection with {patient.parent?.name} regarding {patient.name}</p>
                                 </div>
                             </div>
-                            <div className="card border-subtle bg-white/[0.02] overflow-hidden">
+                            <div className="card border-subtle overflow-hidden">
                                 <ChatBox childId={patient._id} receiverId={patient.parent?._id} receiverName={patient.parent?.name} />
                             </div>
                         </div>
@@ -235,3 +235,4 @@ const InfoBlock = ({ label, value, isPill, pillClass }) => (
 );
 
 export default PatientProfile;
+

@@ -38,7 +38,7 @@ const RecommendationList = ({ recommendations, onSelectActivity }) => {
                     >
                         <ActivityCard
                             activity={activity}
-                            onSelect={onSelectActivity}
+                            onComplete={() => onSelectActivity?.(activity)}
                         />
                     </div>
                 ))}
